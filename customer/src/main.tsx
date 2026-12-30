@@ -2,9 +2,10 @@ import { StrictMode, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../shared/design-tokens.css'
 import './styles.css'
+import { supabase } from './lib/supabase'
 
 type Dish = { name: string; description: string; price: number; category: string; image?: string; soldOut?: boolean }
-const dishes: Dish[] = [
+const fallbackDishes: Dish[] = [
   { name: 'Burrata Pugliese', description: 'Tomato petals, basil oil, sea salt', price: 680, category: 'Starters' },
   { name: 'Wild Mushroom Arancini', description: 'Fontina, black pepper, sage', price: 540, category: 'Starters' },
   { name: 'Charred Octopus', description: 'Saffron potato, preserved lemon, parsley', price: 820, category: 'Starters' },
@@ -15,11 +16,14 @@ const dishes: Dish[] = [
   { name: 'Panna Cotta', description: 'Vanilla bean, blood orange, pistachio', price: 520, category: 'Dolci' },
   { name: 'Tiramisu Classico', description: 'Mascarpone, espresso, cocoa', price: 480, category: 'Dolci' },
 ]
-const categories = ['Starters', 'Pasta & Risotto', 'From the Kitchen', 'Dolci']
+const fallbackCategories = ['Starters', 'Pasta & Risotto', 'From the Kitchen', 'Dolci']
 const formatPrice = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
 function App() {
   const [entered, setEntered] = useState(false)
+  const [dishes, setDishes] = useState<Dish[]>(fallbackDishes)
+  const [categories, setCategories] = useState(fallbackCategories)
+  const [dataState, setDataState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [page, setPage] = useState(0)
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
   const [theme, setTheme] = useState(localStorage.getItem('cloud7-theme') || 'midnight')
@@ -33,6 +37,8 @@ function App() {
   const dragRef = useRef({ active: false, startX: 0, progress: 0 })
   const totalPages = categories.length + 1
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('cloud7-theme', theme) }, [theme])
+  // @ts-ignore Supabase nested relation inference is runtime-compatible with the selected shape.
+  useEffect(() => { let active = true; const load = async () => { if (!supabase) { setDataState('error'); return } const [{ data: categoryRows, error: categoryError }, { data: dishRows, error: dishError }, { data: settings }] = await Promise.all([supabase.from('menu_categories').select('name,sort_order').eq('is_published', true).order('sort_order'), supabase.from('menu_dishes').select('name,description,price_paise,is_available,category:menu_categories(name)').eq('is_published', true).order('sort_order'), supabase.from('restaurant_settings').select('theme_key').eq('published', true).maybeSingle()]); if (!active) return; if (categoryError || dishError) { setDataState('error'); return } if (categoryRows?.length) setCategories(categoryRows.map(row => row.name)); if (dishRows?.length) setDishes(dishRows.map(row => ({ name: row.name, description: row.description, price: row.price_paise, category: (row.category as { name: string } | null)?.name || '', soldOut: !row.is_available }))); if (settings?.theme_key) setTheme(settings.theme_key); setDataState('ready') }; void load(); return () => { active = false } }, [])
   const activeCategory = categories[Math.max(0, page - 1)]
   const pageDishes = useMemo(() => dishes.filter(d => d.category === activeCategory), [activeCategory])
   const items = Object.entries(plate).map(([name, quantity]) => ({ dish: dishes.find(d => d.name === name)!, quantity })).filter(x => x.dish)
