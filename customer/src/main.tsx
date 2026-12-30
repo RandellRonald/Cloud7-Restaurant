@@ -21,8 +21,8 @@ const formatPrice = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN
 
 function App() {
   const [entered, setEntered] = useState(false)
-  const [dishes, setDishes] = useState<Dish[]>(fallbackDishes)
-  const [categories, setCategories] = useState(fallbackCategories)
+  const [dishes, setDishes] = useState<Dish[]>([])
+  const [categories, setCategories] = useState<string[]>([])
   const [dataState, setDataState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [page, setPage] = useState(0)
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
@@ -38,7 +38,7 @@ function App() {
   const totalPages = categories.length + 1
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('cloud7-theme', theme) }, [theme])
   // @ts-ignore Supabase nested relation inference is runtime-compatible with the selected shape.
-  useEffect(() => { let active = true; const load = async () => { if (!supabase) { setDataState('error'); return } const [{ data: categoryRows, error: categoryError }, { data: dishRows, error: dishError }, { data: settings }] = await Promise.all([supabase.from('menu_categories').select('name,sort_order').eq('is_published', true).order('sort_order'), supabase.from('menu_dishes').select('name,description,price_paise,is_available,category:menu_categories(name)').eq('is_published', true).order('sort_order'), supabase.from('restaurant_settings').select('theme_key').eq('published', true).maybeSingle()]); if (!active) return; if (categoryError || dishError) { setDataState('error'); return } if (categoryRows?.length) setCategories(categoryRows.map(row => row.name)); if (dishRows?.length) setDishes(dishRows.map(row => ({ name: row.name, description: row.description, price: row.price_paise, category: (row.category as { name: string } | null)?.name || '', soldOut: !row.is_available }))); if (settings?.theme_key) setTheme(settings.theme_key); setDataState('ready') }; void load(); return () => { active = false } }, [])
+  useEffect(() => { let active = true; const load = async () => { if (!supabase) { setDataState('error'); return } const [{ data: categoryRows, error: categoryError }, { data: dishRows, error: dishError }, { data: settings }] = await Promise.all([supabase.from('menu_categories').select('name,sort_order').eq('is_published', true).order('sort_order'), supabase.from('menu_dishes').select('name,description,price_paise,is_available,category:menu_categories(name)').eq('is_published', true).order('sort_order'), supabase.from('restaurant_settings').select('theme_key').eq('published', true).maybeSingle()]); if (!active) return; if (categoryError || dishError || !categoryRows?.length || !dishRows?.length) { setDataState('error'); return } setCategories(categoryRows.map(row => row.name)); setDishes(dishRows.map(row => ({ name: row.name, description: row.description, price: row.price_paise, category: (row.category as { name: string } | null)?.name || '', soldOut: !row.is_available }))); if (settings?.theme_key) setTheme(settings.theme_key); setDataState('ready') }; void load(); return () => { active = false } }, [])
   const activeCategory = categories[Math.max(0, page - 1)]
   const pageDishes = useMemo(() => dishes.filter(d => d.category === activeCategory), [activeCategory])
   const items = Object.entries(plate).map(([name, quantity]) => ({ dish: dishes.find(d => d.name === name)!, quantity })).filter(x => x.dish)
@@ -54,7 +54,7 @@ function App() {
   const updateDrag = (event: React.PointerEvent<HTMLDivElement>) => { if (!dragRef.current.active) return; const progress = Math.max(-1, Math.min(1, (dragRef.current.startX - event.clientX) / Math.max(event.currentTarget.clientWidth, 1))); dragRef.current.progress = progress; setDragProgress(progress) }
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => { if (!dragRef.current.active) return; const progress = dragRef.current.progress; dragRef.current.active = false; setDragProgress(0); if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); if (progress > .22 && page < totalPages - 1) move(page + 1); else if (progress < -.22 && page > 0) move(page - 1) }
   return <main className={`${motion ? 'reduced-motion ' : ''}${orderingMode ? 'ordering-mode' : 'browse-mode'}`}><style>{`.browse-mode .add-dish { display: none; } .book-page.page-dragging { animation: none !important; transition: none !important; cursor: grabbing; }`}</style>{platePanel}{emptyOrderControls}
-    {!entered ? <section className="cover-stage" aria-label="Cloud7 menu cover">
+    {dataState === 'error' ? <section className="cover-stage"><div className="menu-cover"><span className="cover-kicker">MENU UNAVAILABLE</span><span className="cover-title">Cloud<span>7</span></span><span className="cover-subtitle">We could not load the current menu. Please try again shortly.</span></div></section> : !entered ? <section className="cover-stage" aria-label="Cloud7 menu cover">
       <div className="ambient-orb" /><div className="cover-shadow" />
       <button className="menu-cover" onClick={() => setEntered(true)} aria-label="Open Cloud7 menu">
         <span className="cover-rule" /><span className="cover-kicker">EST. 2024 · KITCHEN & WINE</span><span className="cover-title">Cloud<span>7</span></span><span className="cover-subtitle">A modern continental table</span><span className="cover-emblem">✦</span><span className="cover-rule" />
