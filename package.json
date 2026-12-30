@@ -1,0 +1,14 @@
+{
+  "name": "cloud7-restaurant",
+  "private": true,
+  "scripts": {
+    "dev:customer": "npm --prefix customer run dev",
+    "dev:admin": "npm --prefix admin run dev",
+    "build": "npm run build:customer && npm run build:admin",
+    "build:customer": "npm --prefix customer run build",
+    "build:admin": "npm --prefix admin run build"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
