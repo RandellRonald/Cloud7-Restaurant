@@ -10,7 +10,22 @@ export const listFoodTemplates=async()=>{const {data,error}=await db().from('foo
 const slug=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const createCategory=async(r:string,name:string,order:number)=>{const {data,error}=await db().from('menu_categories').insert({restaurant_id:r,name:name.trim(),slug:slug(name),sort_order:order}).select().single();if(error)throw error;return data}
 export const updateCategory=async(id:string,patch:Partial<Category>)=>{const {data,error}=await db().from('menu_categories').update(patch).eq('id',id).select().single();if(error)throw error;return data}
-export const reorderCategories=async(categories:Category[],from:number,to:number)=>{if(to<0||to>=categories.length)return;const next=[...categories],item=next.splice(from,1)[0];next.splice(to,0,item);const updates=next.map((c,i)=>updateCategory(c.id,{sort_order:i}));try{return await Promise.all(updates)}catch(error){throw new Error(`Category order was not saved: ${error instanceof Error?error.message:'unknown error'}`)}}
+export const reorderCategories=async(categories:Category[],from:number,to:number)=>{
+  if(to<0||to>=categories.length||from===to)return categories
+  const next=[...categories],item=next.splice(from,1)[0]
+  next.splice(to,0,item)
+  try {
+    // Update sequentially so a failed row is attributable and the UI never
+    // reports a misleading generic error after a concurrent partial update.
+    for (const [index, category] of next.entries()) {
+      await updateCategory(category.id,{sort_order:index})
+    }
+    return next
+  } catch(error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(`Category order was not saved: ${detail || 'database update failed'}`)
+  }
+}
 export const removeCategory=async(id:string)=>{const {count,error}=await db().from('menu_dishes').select('id',{count:'exact',head:true}).eq('category_id',id);if(error)throw error;if(count)throw new Error('Move or delete the dishes in this category first.');const result=await db().from('menu_categories').delete().eq('id',id);if(result.error)throw result.error}
 export const createDish=async(r:string,input:Omit<Dish,'id'>)=>{const {data,error}=await db().from('menu_dishes').insert({...input,restaurant_id:r,slug:`${slug(input.name)}-${Date.now()}`}).select().single();if(error)throw error;return data}
 export const updateDish=async(id:string,patch:Partial<Dish>)=>{const {data,error}=await db().from('menu_dishes').update(patch).eq('id',id).select().single();if(error)throw error;return data}
