@@ -3,8 +3,9 @@
 The backend uses the publishable key only for validating Supabase Auth access
 tokens and a server-side service-role key for protected database operations.
 Neither key is committed. Runtime configuration is supplied through environment
-variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and
-`SUPABASE_SERVICE_ROLE_KEY`, `BACKEND_DATABASE_URL`, and
+variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and the modern
+`SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`),
+`BACKEND_DATABASE_URL`, and
 `SUPABASE_JWT_ISSUER`). The service-role key and database URL must never be sent to either
 frontend.
 

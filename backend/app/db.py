@@ -6,9 +6,9 @@ from backend.app.config import settings
 
 @lru_cache(maxsize=1)
 def service_client() -> Client:
-    if not settings.supabase_url or not settings.supabase_service_role_key:
+    if not settings.supabase_url or not settings.backend_supabase_key:
         raise HTTPException(503, 'Database service is not configured')
-    return create_client(settings.supabase_url, settings.supabase_service_role_key)
+    return create_client(settings.supabase_url, settings.backend_supabase_key)
 
 def row_or_404(result, message='Resource not found'):
     rows = result.data or []
