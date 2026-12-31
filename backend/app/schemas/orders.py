@@ -7,6 +7,7 @@ class OrderStatus(str, Enum):
 
 class OrderLine(BaseModel):
     dish_id: UUID
+    variant_id: UUID | None = None
     quantity: int = Field(gt=0, le=50)
 
 class OrderCreate(BaseModel):

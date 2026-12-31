@@ -40,7 +40,7 @@ def submit_order(payload: OrderCreate, idempotency_key: str | None = Header(defa
         total += subtotal
         rows.append({'dish_id': dish['id'], 'dish_name': dish['name'], 'unit_price_paise': dish['price_paise'], 'quantity': item.quantity})
     try:
-        order = atomic_order(payload.table_token, key, [{'dish_id': str(item.dish_id), 'quantity': item.quantity} for item in payload.items])
+        order = atomic_order(payload.table_token, key, [{'dish_id': str(item.dish_id), 'variant_id': str(item.variant_id) if item.variant_id else None, 'quantity': item.quantity} for item in payload.items])
     except HTTPException:
         raise
     return order
