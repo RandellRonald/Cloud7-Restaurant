@@ -20,3 +20,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 pytest
 ```
+
+Copy `.env.example` to `.env` inside `backend/` and enter values locally. The
+`BACKEND_DATABASE_URL` must be the development project's TLS pooler/direct
+connection string from Supabase Dashboard → Project Settings → Database →
+Connect. Do not paste credentials into chat or commit `.env`. The service-role
+key and database URL are backend-only secrets.
