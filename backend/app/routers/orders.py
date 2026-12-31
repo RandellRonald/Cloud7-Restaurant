@@ -14,7 +14,7 @@ def validate_qr(payload: dict):
     if not isinstance(token, str) or len(token) < 16:
         raise HTTPException(422, 'Invalid table token')
     row = validate_table(token)
-    return {'table_id': row['id'], 'restaurant_id': row['restaurant_id']}
+    return {'table_id': row['id'], 'restaurant_id': row['restaurant_id'], 'table_number': row['table_number']}
 
 @router.post('/orders', response_model=OrderResponse, status_code=201)
 def submit_order(payload: OrderCreate, idempotency_key: str | None = Header(default=None), _user=Depends(lambda: None)):
