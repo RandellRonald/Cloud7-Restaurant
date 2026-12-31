@@ -13,6 +13,8 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
     "@vitejs/plugin-react": "latest",
+    "jspdf": "2.5.2",
+    "qrcode": "1.5.4",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "latest",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/qrcode": "1.5.5",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "jsdom": "^31.3.0",
