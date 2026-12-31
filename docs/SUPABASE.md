@@ -9,6 +9,12 @@ variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and the modern
 `SUPABASE_JWT_ISSUER`). The service-role key and database URL must never be sent to either
 frontend.
 
+The backend loads `backend/.env` by absolute path, so it works whether Uvicorn
+is started from the repository root or from `backend/`. A PostgreSQL password
+failure after reaching the Supabase host indicates an invalid or stale local
+password; replace only the password in `BACKEND_DATABASE_URL` using the current
+Database → Connect credentials. TLS verification remains enabled.
+
 The ordering foundation migration was reconciled against the remote ledger and
 applied as `20261231051749_phase2_ordering_foundation`. The three earlier local
 migrations were renamed to their verified remote versions. Exact historical SQL

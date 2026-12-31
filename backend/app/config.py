@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     supabase_jwt_issuer: str = ''
     backend_database_url: str = ''
     allowed_origins: str = 'https://cloud7-menu.pages.dev,https://cloud7-admin.pages.dev'
-    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[1] / '.env', extra='ignore')
     @property
     def cors_origins(self) -> list[str]: return [item.strip() for item in self.allowed_origins.split(',') if item.strip()]
     @property
