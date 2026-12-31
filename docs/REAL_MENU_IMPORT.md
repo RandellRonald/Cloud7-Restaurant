@@ -61,6 +61,14 @@ The approved variant relation is tracked in
 Both migrations were applied to `cloud7-restaurant-dev` after adding and
 reviewing RLS policies and explicit Data API grants. No template rows were
 inserted automatically; catalog preload remains a separate data-import step.
+
+## Development preload
+
+The supplied catalog was imported idempotently into `public.food_templates`
+using `template_code` as the unique key. The verified result is **162 unique
+templates**, **162 active templates**, and **36 templates with suggested
+portion labels**. No selling prices, menu-dish rows, publication flags or
+restaurant records were created or changed by this import.
 It intentionally contains no grants or RLS policies until the manager access
 model is reviewed against the existing tenant authorization functions.
 
