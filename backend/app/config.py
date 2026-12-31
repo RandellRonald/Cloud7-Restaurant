@@ -1,0 +1,13 @@
+import os
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    supabase_url: str = ''
+    supabase_publishable_key: str = ''
+    supabase_service_role_key: str = ''
+    allowed_origins: str = 'https://cloud7-menu.pages.dev,https://cloud7-admin.pages.dev'
+    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
+    @property
+    def cors_origins(self) -> list[str]: return [item.strip() for item in self.allowed_origins.split(',') if item.strip()]
+
+settings = Settings()
