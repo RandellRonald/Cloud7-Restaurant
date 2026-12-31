@@ -33,6 +33,8 @@ class TableResponse(BaseModel):
     table_number: str
     display_name: str | None = None
     is_active: bool
+    qr_url: str | None = None
+    qr_token: str | None = None
 
 class StatusResponse(BaseModel):
     id: UUID
