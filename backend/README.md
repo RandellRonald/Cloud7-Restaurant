@@ -1,11 +1,14 @@
 # Cloud7 Restaurant FastAPI backend
 
-Phase 2.2 modular-monolith foundation. The API will keep privileged Supabase
-credentials server-side, validate Supabase JWTs, resolve restaurant membership
-from `staff_members`, and perform order creation through one transactional
-database function. The current local milestone includes health endpoints and
-pure order-validation services; remote order-table migration is pending MCP
-availability.
+Phase 2.2 modular-monolith backend. Privileged Supabase credentials remain
+server-side. Staff routes validate Supabase access tokens and membership in
+`staff_members`; all restaurant queries are tenant-scoped. Customer order
+submission revalidates table tokens, dish publication, availability and current
+prices. It remains fail-closed until the reviewed transactional order RPC is
+available, rather than creating non-atomic orders.
+
+Implemented routes include health/readiness, QR-token validation, protected
+table creation, staff order listing, status transitions and cancellation.
 
 Run locally:
 

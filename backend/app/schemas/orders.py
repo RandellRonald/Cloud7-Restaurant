@@ -21,3 +21,20 @@ class OrderResponse(BaseModel):
     id: UUID
     status: OrderStatus
     total_paise: int = Field(ge=0)
+
+class TableCreate(BaseModel):
+    restaurant_id: UUID
+    table_number: str = Field(min_length=1, max_length=32)
+    display_name: str | None = Field(default=None, max_length=80)
+
+class TableResponse(BaseModel):
+    id: UUID
+    restaurant_id: UUID
+    table_number: str
+    display_name: str | None = None
+    is_active: bool
+
+class StatusResponse(BaseModel):
+    id: UUID
+    status: OrderStatus
+    total_paise: int
