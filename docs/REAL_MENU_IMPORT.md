@@ -2,6 +2,10 @@
 
 Status: prepared locally; no remote import or database mutation performed.
 
+The catalog is now treated as a reusable food-template library. Templates are
+not published, priced or available for ordering until a manager creates an
+actual restaurant dish from one and supplies a selling price.
+
 ## Source
 
 The supplied structured catalog is the import source. Prices are rupees and
@@ -48,6 +52,11 @@ kitchen labels and customer/waiter state must then accept and persist a
 `variant_id`.
 
 This migration is not applied. Final import is also not applied.
+
+The proposed food-template relation is tracked separately in
+`supabase/proposed_migrations/20261231103000_food_template_library.sql`.
+It intentionally contains no grants or RLS policies until the manager access
+model is reviewed against the existing tenant authorization functions.
 
 ## Existing pricing finding
 
