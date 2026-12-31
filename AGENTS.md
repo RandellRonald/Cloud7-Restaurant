@@ -151,6 +151,9 @@ Local implementation and relevant non-destructive testing are permitted within a
 
 ## 12. Completion Report
 
+Canonical workspace: `C:\Projects\cloud7-restaurant`. Do not edit the older
+Codex detached worktree; use it only as a reviewed recovery source.
+
 After each approved phase, report:
 
 - Implemented functionality.

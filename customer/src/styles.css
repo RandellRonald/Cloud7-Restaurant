@@ -35,3 +35,6 @@
 .empty-order-controls { position: fixed; z-index: 20; right: 0; bottom: 0; width: min(420px, 100%); padding: 16px 50px 28px; background: var(--paper); box-shadow: -12px 0 30px rgba(0,0,0,.18); }
 @keyframes page-in-solid { from { transform: rotateY(var(--turn, -8deg)); } to { transform: rotateY(0); } }
 .book-page { animation-name: page-in-solid; opacity: 1; }
+.variant-options { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.variant-choice { display:flex; justify-content:space-between; align-items:center; gap:16px; min-width:130px; }
+.variant-choice span { color:var(--accent, #d5bc83); font-weight:600; }
