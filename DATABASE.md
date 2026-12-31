@@ -4,6 +4,9 @@ Target project: `cloud7-restaurant-dev` (`qexxppmcgthnluddhzoj`)
 
 Migration applied: `20261230201932_initial_restaurant_foundation`
 
+Phase 2.1 migration prepared but not remotely applied:
+`supabase/migrations/20261230_000004_phase2_ordering_foundation.sql`.
+
 ## Tables
 
 - `restaurants`: restaurant identity and owner reference.

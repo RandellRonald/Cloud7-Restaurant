@@ -1075,3 +1075,12 @@ Do not initialize applications, install application dependencies, modify remote 
 ---
 
 **End of Development Roadmap**
+## Phase 1 checkpoint and Phase 2.1 backlog
+
+Phase 1 is functionally implemented at commit `ea80199`; outstanding acceptance
+tests remain tracked: authenticated CRUD/Storage, cross-restaurant isolation,
+cross-browser themes, responsive/logout testing, sample removal verification,
+Supabase warnings and page-fold refinement.
+
+Phase 2.1 is approved for local database/API foundation design. The ordering
+migration is prepared but must not be applied remotely until explicit approval.

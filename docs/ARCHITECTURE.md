@@ -934,3 +934,9 @@ The existence of this document does not authorize implementation or deployment.
 ---
 
 **End of System Architecture Document**
+## Phase 2.1 ordering foundation
+
+Phase 2.1 uses a single FastAPI modular monolith over Supabase PostgreSQL.
+Tables, orders, order items and status history remain tenant-scoped with RLS.
+The backend validates QR tokens, availability, prices, quantities and totals;
+the browser never supplies authoritative restaurant or pricing data.

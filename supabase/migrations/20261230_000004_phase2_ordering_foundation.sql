@@ -1,0 +1,20 @@
+-- Phase 2.1 ordering foundation. Review and approve before remote application.
+create table public.restaurant_tables (id uuid primary key default gen_random_uuid(), restaurant_id uuid not null references public.restaurants(id) on delete cascade, table_number text not null, display_name text, token_hash text not null, token_version integer not null default 1 check (token_version > 0), is_active boolean not null default true, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), unique (restaurant_id, table_number), unique (restaurant_id, token_hash));
+create table public.orders (id uuid primary key default gen_random_uuid(), restaurant_id uuid not null references public.restaurants(id) on delete restrict, table_id uuid not null references public.restaurant_tables(id) on delete restrict, idempotency_key uuid not null, status text not null default 'received' check (status in ('received','preparing','ready','served','cancelled')), total_paise integer not null default 0 check (total_paise >= 0), created_at timestamptz not null default now(), updated_at timestamptz not null default now(), unique (restaurant_id, idempotency_key));
+create table public.order_items (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id) on delete cascade, dish_id uuid references public.menu_dishes(id) on delete set null, dish_name text not null, unit_price_paise integer not null check (unit_price_paise >= 0), quantity integer not null check (quantity > 0), subtotal_paise integer generated always as (unit_price_paise * quantity) stored, created_at timestamptz not null default now());
+create table public.order_status_history (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id) on delete cascade, from_status text, to_status text not null check (to_status in ('received','preparing','ready','served','cancelled')), changed_by uuid references auth.users(id) on delete set null, created_at timestamptz not null default now());
+create index restaurant_tables_restaurant_idx on public.restaurant_tables (restaurant_id, is_active);
+create index orders_restaurant_status_idx on public.orders (restaurant_id, status, created_at desc);
+create index orders_table_idx on public.orders (table_id, created_at desc);
+create index order_items_order_idx on public.order_items (order_id);
+create index order_status_history_order_idx on public.order_status_history (order_id, created_at);
+alter table public.restaurant_tables enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.order_status_history enable row level security;
+grant select, insert, update, delete on public.restaurant_tables, public.orders, public.order_items, public.order_status_history to authenticated;
+create policy restaurant_tables_staff_only on public.restaurant_tables for all to authenticated using (private.is_restaurant_staff(restaurant_id)) with check (private.is_restaurant_staff(restaurant_id));
+create policy orders_staff_only on public.orders for all to authenticated using (private.is_restaurant_staff(restaurant_id)) with check (private.is_restaurant_staff(restaurant_id));
+create policy order_items_staff_only on public.order_items for all to authenticated using (exists (select 1 from public.orders o where o.id = order_id and private.is_restaurant_staff(o.restaurant_id))) with check (exists (select 1 from public.orders o where o.id = order_id and private.is_restaurant_staff(o.restaurant_id)));
+create policy order_status_history_staff_only on public.order_status_history for all to authenticated using (exists (select 1 from public.orders o where o.id = order_id and private.is_restaurant_staff(o.restaurant_id))) with check (exists (select 1 from public.orders o where o.id = order_id and private.is_restaurant_staff(o.restaurant_id)));
+revoke all on public.restaurant_tables, public.orders, public.order_items, public.order_status_history from anon;
