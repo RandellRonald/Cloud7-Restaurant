@@ -1,4 +1,4 @@
--- PROPOSED ONLY: requires separate remote approval before application.
+-- Approved migration: reusable food-template library.
 -- Food templates are reusable suggestions, not customer-orderable products.
 
 create table if not exists public.food_templates (
@@ -20,6 +20,23 @@ create index if not exists food_templates_category_idx
 
 alter table public.food_templates enable row level security;
 
--- Template visibility and manager-write policies require review with the
--- existing restaurant staff authorization model before this is applied.
--- No grants or policies are added by this proposal.
+grant select on public.food_templates to authenticated;
+grant insert, update, delete on public.food_templates to authenticated;
+
+create policy food_templates_staff_select
+  on public.food_templates for select to authenticated
+  using (exists (
+    select 1 from public.staff_members
+    where user_id = (select auth.uid())
+  ));
+
+create policy food_templates_staff_write
+  on public.food_templates for all to authenticated
+  using (exists (
+    select 1 from public.staff_members
+    where user_id = (select auth.uid())
+  ))
+  with check (exists (
+    select 1 from public.staff_members
+    where user_id = (select auth.uid())
+  ));

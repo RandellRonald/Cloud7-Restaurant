@@ -53,8 +53,14 @@ kitchen labels and customer/waiter state must then accept and persist a
 
 This migration is not applied. Final import is also not applied.
 
-The proposed food-template relation is tracked separately in
-`supabase/proposed_migrations/20261231103000_food_template_library.sql`.
+The approved food-template relation is now tracked in
+`supabase/migrations/20261231103000_food_template_library.sql`.
+
+The approved variant relation is tracked in
+`supabase/migrations/20261231100000_menu_dish_variants.sql`.
+Both migrations were applied to `cloud7-restaurant-dev` after adding and
+reviewing RLS policies and explicit Data API grants. No template rows were
+inserted automatically; catalog preload remains a separate data-import step.
 It intentionally contains no grants or RLS policies until the manager access
 model is reviewed against the existing tenant authorization functions.
 
