@@ -1,10 +1,12 @@
 import { supabase } from './supabase'
 export type Category={id:string;name:string;slug:string;sort_order:number;is_published:boolean}
 export type Dish={id:string;category_id:string;name:string;description:string;price_paise:number;image_path:string|null;sort_order:number;is_available:boolean;is_published:boolean}
+export type FoodTemplate={id:string;template_code:string;name:string;suggested_category:string;description:string|null;suggested_portions:unknown[];representative_image_path:string|null}
 const db=()=>{if(!supabase)throw new Error('Supabase configuration is unavailable');return supabase}
 export const restaurantId=async()=>{const {data,error}=await db().from('restaurants').select('id').eq('slug','cloud7-restaurant-dev').single();if(error)throw error;return data.id as string}
 export const listCategories=async()=>{const {data,error}=await db().from('menu_categories').select('id,name,slug,sort_order,is_published').order('sort_order');if(error)throw error;return data as Category[]}
 export const listDishes=async()=>{const {data,error}=await db().from('menu_dishes').select('id,category_id,name,description,price_paise,image_path,sort_order,is_available,is_published').order('sort_order');if(error)throw error;return data as Dish[]}
+export const listFoodTemplates=async()=>{const {data,error}=await db().from('food_templates').select('id,template_code,name,suggested_category,description,suggested_portions,representative_image_path').eq('is_active',true).order('suggested_category,name');if(error)throw error;return data as FoodTemplate[]}
 const slug=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const createCategory=async(r:string,name:string,order:number)=>{const {data,error}=await db().from('menu_categories').insert({restaurant_id:r,name:name.trim(),slug:slug(name),sort_order:order}).select().single();if(error)throw error;return data}
 export const updateCategory=async(id:string,patch:Partial<Category>)=>{const {data,error}=await db().from('menu_categories').update(patch).eq('id',id).select().single();if(error)throw error;return data}
