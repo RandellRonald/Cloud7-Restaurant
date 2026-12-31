@@ -1,5 +1,8 @@
 # AGENTS.md — Cloud7 Restaurant
 
+Canonical workspace: `C:\Projects\cloud7-restaurant`.
+The former OneDrive directory is retained only as a backup and must not be used for development.
+
 ## 1. Project Objective
 
 Build a production-oriented, reliable, secure, mobile-first restaurant management and QR ordering system.
