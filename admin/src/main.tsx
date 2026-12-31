@@ -34,9 +34,17 @@ function LiveTables({ user }: any) {
   const [tables, setTables] = useState<any[]>([])
   const [sessions, setSessions] = useState<any[]>([])
   const [message, setMessage] = useState('')
-  const load = async () => { const id = await restaurantId(); const [tr, sr] = await Promise.all([supabase!.from('restaurant_tables').select('id,table_number,display_name,is_active').eq('restaurant_id', id).order('table_number'), supabase!.from('table_dining_sessions').select('id,table_id,status').eq('restaurant_id', id).eq('status', 'open')]); setTables(tr.data || []); setSessions(sr.data || []) }
-  useEffect(() => { void load() }, [])
-  return <section className="panel"><h2>Live Tables</h2><p>{message || 'Live dining-session state'}</p><div className="table-grid">{tables.map(table => { const active = sessions.some(item => item.table_id === table.id); return <article className={active ? 'table-card occupied' : 'table-card'} key={table.id} onContextMenu={event => { event.preventDefault(); setMessage(active ? 'Occupied table' : 'Available table') }}><h3>Table {table.table_number}</h3><p>{table.display_name || ''}</p><strong>{active ? 'Occupied' : 'Available'}</strong>{active && <><small>Session active</small><button onClick={() => setMessage('Orders available in the billing workspace')}>View orders</button><button onClick={() => setMessage('Use Billing to generate the bill')}>Generate bill</button></>}</article> })}</div></section>
+  const load = async () => {
+    const id = await restaurantId()
+    const [tr, sr] = await Promise.all([
+      supabase!.from('restaurant_tables').select('id,table_number,display_name,is_active').eq('restaurant_id', id).order('table_number'),
+      supabase!.from('table_dining_sessions').select('id,table_id,status,started_at,orders(id,status,total_paise,created_at)').eq('restaurant_id', id).eq('status', 'open')
+    ])
+    setTables(tr.data || []); setSessions(sr.data || [])
+  }
+  useEffect(() => { void load(); const timer = setInterval(() => void load(), 15000); return () => clearInterval(timer) }, [])
+  const details = (table: any) => { const session = sessions.find(item => item.table_id === table.id); const orders = session?.orders || []; const amount = orders.reduce((sum: number, item: any) => sum + (item.total_paise || 0), 0); const latest = orders[orders.length - 1]; return { session, orders, amount, status: latest?.status || 'available' } }
+  return <section className="panel"><h2>Live Tables</h2><p>{message || 'Live dining-session state refreshes every 15 seconds.'}</p><div className="table-grid">{tables.map(table => { const info = details(table); const active = Boolean(info.session); const elapsed = active ? Math.max(0, Math.floor((Date.now() - Date.parse(info.session.started_at)) / 60000)) : 0; return <article className={active ? 'table-card occupied' : 'table-card'} key={table.id} onContextMenu={event => { event.preventDefault(); setMessage('Table ' + table.table_number + ': ' + info.orders.length + ' orders') }} onClick={() => setMessage(active ? 'Table ' + table.table_number + ' has ' + info.orders.length + ' orders' : 'Table available')}><h3>Table {table.table_number}</h3><p>{table.display_name || ''}</p><strong>{active ? 'Occupied' : table.is_active ? 'Available' : 'Inactive'}</strong>{active && <><small>{info.orders.length} orders · {elapsed} min · ₹{(info.amount / 100).toLocaleString('en-IN')}</small><span className="status-badge">{info.status}</span><button onClick={event => { event.stopPropagation(); setMessage('Open waiter order taking for table ' + table.table_number) }}>Take order</button><button onClick={event => { event.stopPropagation(); setMessage('Open billing for session ' + info.session.id) }}>Generate bill</button></>}</article> })}</div></section>
 }
 
 function Billing({ user }: any) {
