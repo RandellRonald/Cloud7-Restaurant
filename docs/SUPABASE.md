@@ -41,3 +41,8 @@ rejected conflicting reuse, and was removed.
 Current advisor findings: leaked-password protection is disabled, and existing
 menu/settings/staff tables have multiple permissive authenticated SELECT
 policies. These remain documented warnings; no policy was weakened or changed.
+
+The POS foundation migration is version-controlled but awaits separate remote
+approval. It does not create a duplicate menu: it adds optional item codes to
+`menu_dishes`, groups orders through table dining sessions, and stores immutable
+bill items and payment settlement records.

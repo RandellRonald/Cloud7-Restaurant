@@ -15,6 +15,12 @@ Phase 2.1 migration prepared but not remotely applied:
 - `menu_dishes`: ordered dishes with descriptions, integer `price_paise`, availability, publication state and optional Storage path.
 - `restaurant_settings`: per-restaurant published theme (`midnight`, `forest`, `burgundy`, `terracotta`). Midnight is the default.
 
+POS migrations are prepared locally but not applied remotely. They extend
+`menu_dishes` with an optional restaurant-scoped `item_code`, add
+`table_dining_sessions`, and add immutable bill/payment records. All interfaces
+continue to use `menu_categories` and `menu_dishes` as the single menu source;
+historical order and bill snapshots are authoritative for totals and reports.
+
 All five public tables have Row Level Security enabled. Anonymous access is limited to published categories, dishes and published settings. Restaurant ownership and staff-management rows are not publicly readable.
 
 ## Authorization

@@ -70,6 +70,13 @@ Do not introduce additional frameworks, services or infrastructure without justi
 - Manage database changes through version-controlled migrations.
 - Never modify production data without explicit approval.
 
+### Single Menu Data Source
+
+Customer menu, waiter POS, admin management, kitchen, billing and reports must
+use the restaurant-scoped `menu_categories` and `menu_dishes` records. Never
+create duplicate menu catalogs. Order and bill snapshots preserve historical
+names and integer-paise prices when menu records change.
+
 ## 7. Image Management
 
 - Store dish images in Supabase Storage.

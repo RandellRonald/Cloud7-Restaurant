@@ -38,6 +38,11 @@ The kitchen display is a protected route inside the admin frontend.
 
 Both frontends share the same centralized restaurant data.
 
+The menu source of truth is always `menu_categories` and `menu_dishes`. Waiter
+ordering searches those records by name or optional restaurant-scoped item code;
+customers, kitchen, billing and reports consume persisted order/bill snapshots.
+No role-specific menu database or duplicate image catalog is permitted.
+
 ## 3. Approved Technology Stack
 
 | Layer | Technology |
