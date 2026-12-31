@@ -28,10 +28,18 @@ The `dish-images` public bucket is created by the migration. Anonymous/authentic
 ## Verification
 
 - Migration history contains `initial_restaurant_foundation`.
-- Security advisor: no lints.
+- Ordering migrations `20261231051749`, `20261231052914` and grant migration
+  `20261231060734` are applied to the development project.
+- `private.create_order_atomic` is executable only by `service_role`.
+- Backend service grants are least-privilege and exclude anonymous access and
+  unnecessary DELETE privileges.
+- Isolated live order creation, snapshots, status history, idempotency and
+  invalid-token rejection were verified.
+- Security advisor: leaked-password protection remains disabled.
 - Health advisor: no lints.
 - Performance advisor: informational missing covering indexes for `menu_dishes.category_id` and `restaurants.owner_user_id`; policy and unused-index notices require follow-up after representative data/query workloads exist.
 
 ## Pending integration
 
-Client authentication, CRUD, image-management flows, theme synchronization, seed data and authorization tests require Supabase client configuration and a non-privileged staff test identity. No service-role key or credential is stored in this repository.
+No service-role key or credential is stored in this repository. Full
+cross-restaurant and authenticated staff browser verification remains tracked.

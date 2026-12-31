@@ -31,3 +31,13 @@ validates the hashed table token, serializes idempotency retries, revalidates
 dishes and prices, and creates the order, immutable items and initial status
 atomically. Only `service_role` may execute it; `anon` and `authenticated`
 execution are revoked.
+
+The backend role grant migration `20261231060734_grant_backend_role_privileges`
+grants only the operations used by FastAPI; it does not grant anonymous access,
+DELETE, or blanket privileges. Live verification reached PostgreSQL and the
+Supabase API, and an isolated order fixture persisted, retried idempotently,
+rejected conflicting reuse, and was removed.
+
+Current advisor findings: leaked-password protection is disabled, and existing
+menu/settings/staff tables have multiple permissive authenticated SELECT
+policies. These remain documented warnings; no policy was weakened or changed.
