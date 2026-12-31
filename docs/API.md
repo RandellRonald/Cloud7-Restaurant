@@ -34,3 +34,6 @@ requests never submit trusted restaurant IDs or totals.
 
 Supabase Realtime may notify authorized staff clients. The database remains
 authoritative; clients reload current orders after reconnecting.
+
+Customer submission calls the private `create_order_atomic` RPC through the
+backend. Prices, restaurant ownership and totals are resolved server-side.

@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException
 from backend.app.core.security import current_user
-from backend.app.db import service_client, row_or_404
+from backend.app.db import service_client, row_or_404, atomic_order
 from backend.app.schemas.orders import OrderCreate, OrderResponse, OrderStatusUpdate, StatusResponse
 from backend.app.services.orders import OrderStatus, next_status
 from backend.app.services.repository import assert_staff_order, staff_restaurant, token_hash, validate_table
@@ -38,8 +38,17 @@ def submit_order(payload: OrderCreate, idempotency_key: str | None = Header(defa
         subtotal = int(dish['price_paise']) * item.quantity
         total += subtotal
         rows.append({'dish_id': dish['id'], 'dish_name': dish['name'], 'unit_price_paise': dish['price_paise'], 'quantity': item.quantity})
-    # The database unique key makes retries safe; multi-statement atomicity requires the approved transaction RPC.
-    raise HTTPException(501, 'Transactional order RPC is not configured')
+    try:
+        order = atomic_order(payload.table_token, key, [{'dish_id': str(item.dish_id), 'quantity': item.quantity} for item in payload.items])
+    except HTTPException:
+        raise
+    return order
+
+@router.get('/orders/{order_id}/status')
+def customer_order_status(order_id: UUID, table_token: str):
+    table = validate_table(table_token)
+    order = row_or_404(service_client().table('orders').select('id,status,total_paise,table_id').eq('id', str(order_id)).eq('table_id', table['id']).limit(1).execute(), 'Order not found')
+    return {'id': order['id'], 'status': order['status'], 'total_paise': order['total_paise']}
 
 @router.get('/staff/orders')
 def list_orders(status: OrderStatus | None = None, user=Depends(current_user)):

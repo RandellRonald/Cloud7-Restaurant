@@ -18,4 +18,8 @@ executable migration. It requires separate approval and fixture provenance.
 
 All ordering tables have RLS enabled. Staff access is tenant-scoped through the
 existing `private.is_restaurant_staff` function. Customer order creation is
-intentionally fail-closed until a reviewed transactional RPC is available.
+implemented by the private `create_order_atomic(text, uuid, jsonb)` RPC. It
+validates the hashed table token, serializes idempotency retries, revalidates
+dishes and prices, and creates the order, immutable items and initial status
+atomically. Only `service_role` may execute it; `anon` and `authenticated`
+execution are revoked.
