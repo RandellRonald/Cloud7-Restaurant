@@ -27,6 +27,11 @@ class TableCreate(BaseModel):
     table_number: str = Field(min_length=1, max_length=32)
     display_name: str | None = Field(default=None, max_length=80)
 
+class TableUpdate(BaseModel):
+    table_number: str = Field(min_length=1, max_length=32)
+    display_name: str | None = Field(default=None, max_length=80)
+    is_active: bool
+
 class TableResponse(BaseModel):
     id: UUID
     restaurant_id: UUID

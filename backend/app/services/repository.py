@@ -41,6 +41,12 @@ def rotate_table(user_id: str, table_id: UUID):
     if not updated: raise HTTPException(404, 'Table not found')
     return updated, raw
 
+def update_table(user_id: str, table_id: UUID, payload):
+    row = row_or_404(service_client().table('restaurant_tables').select('*').eq('id', str(table_id)).limit(1).execute(), 'Table not found')
+    staff_restaurant(user_id, UUID(row['restaurant_id']))
+    result = service_client().table('restaurant_tables').update({'table_number': payload.table_number, 'display_name': payload.display_name, 'is_active': payload.is_active}).eq('id', str(table_id)).execute()
+    return row_or_404(result, 'Unable to update table')
+
 def assert_staff_order(user_id: str, order_id: UUID):
     row = row_or_404(service_client().table('orders').select('*').eq('id', str(order_id)).limit(1).execute(), 'Order not found')
     staff_restaurant(user_id, UUID(row['restaurant_id']))

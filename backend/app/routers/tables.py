@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends
+from uuid import UUID
 from backend.app.config import settings
 from backend.app.core.security import current_user
-from backend.app.schemas.orders import TableCreate, TableResponse
-from backend.app.services.repository import create_table, rotate_table
+from backend.app.schemas.orders import TableCreate, TableUpdate, TableResponse
+from backend.app.services.repository import create_table, rotate_table, update_table
 
 router = APIRouter(prefix='/staff/tables', tags=['tables'])
 
@@ -22,3 +23,8 @@ def add_table(payload: TableCreate, user=Depends(current_user)):
 def rotate_qr(table_id: str, user=Depends(current_user)):
     row, token = rotate_table(user['id'], table_id)
     return {**row, 'qr_token': token, 'qr_url': f'{settings.customer_menu_url}?table={token}'}
+
+@router.patch('/{table_id}', response_model=TableResponse)
+def edit_table(table_id: str, payload: TableUpdate, user=Depends(current_user)):
+    row = update_table(user['id'], UUID(table_id), payload)
+    return row
