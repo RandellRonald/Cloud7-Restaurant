@@ -1,4 +1,5 @@
 from uuid import UUID
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException
 from backend.app.core.security import current_user
 from backend.app.db import service_client, row_or_404, atomic_order
@@ -49,6 +50,16 @@ def customer_order_status(order_id: UUID, table_token: str):
     table = validate_table(table_token)
     order = row_or_404(service_client().table('orders').select('id,status,total_paise,table_id').eq('id', str(order_id)).eq('table_id', table['id']).limit(1).execute(), 'Order not found')
     return {'id': order['id'], 'status': order['status'], 'total_paise': order['total_paise']}
+
+@router.post('/orders/{order_id}/cancel')
+def customer_cancel_order(order_id: UUID, payload: dict):
+    table = validate_table(payload.get('table_token', ''))
+    reason = str(payload.get('reason', 'Customer requested cancellation')).strip()
+    order = row_or_404(service_client().table('orders').select('id,status,restaurant_id').eq('id', str(order_id)).eq('table_id', table['id']).limit(1).execute(), 'Order not found')
+    if order['status'] != 'received': raise HTTPException(409, 'Cancellation is only available before preparation begins')
+    updated = row_or_404(service_client().table('orders').update({'status': 'cancelled', 'cancellation_reason': reason, 'cancelled_at': datetime.now(timezone.utc).isoformat()}).eq('id', str(order_id)).eq('status', 'received').execute(), 'Order cancellation failed')
+    service_client().table('order_cancellation_events').insert({'order_id': str(order_id), 'restaurant_id': order['restaurant_id'], 'previous_status': 'received', 'reason': reason, 'actor_type': 'customer'}).execute()
+    return updated
 
 @router.get('/staff/orders')
 def list_orders(status: OrderStatus | None = None, user=Depends(current_user)):
